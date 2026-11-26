@@ -1,0 +1,7 @@
+/.build/
+/dist/
+/config.txt
+*.exe
+/forever-xp.db*
+/setup-csharp/bin/
+/setup-csharp/obj/

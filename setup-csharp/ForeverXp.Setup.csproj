@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>forever-xp-setup</AssemblyName>
+    <_TrackerDirectory>$(MSBuildThisFileDirectory)../addon/ForeverXPTracker/</_TrackerDirectory>
+    <_TrackerToc>$(_TrackerDirectory)ForeverXPTracker.toc</_TrackerToc>
+    <_TrackerLua>$(_TrackerDirectory)Tracker.lua</_TrackerLua>
+    <_TrackerReleaseVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_TrackerToc)')), '(?m)(?&lt;=^## Version: )[0-9]+\.[0-9]+\.[0-9]+(?=[ \t]*\r?$)').Value)</_TrackerReleaseVersion>
+    <Version>$(_TrackerReleaseVersion)</Version>
+    <AssemblyVersion>$(_TrackerReleaseVersion).0</AssemblyVersion>
+    <FileVersion>$(_TrackerReleaseVersion).0</FileVersion>
+    <PublishAot>true</PublishAot>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="ForeverXp.UpdateRepository" Value="$(SetupUpdateRepository)" Condition="'$(SetupUpdateRepository)' != ''" />
+    <EmbeddedResource Include="$(_TrackerLua)" LogicalName="Tracker.lua" />
+    <EmbeddedResource Include="$(_TrackerToc)" LogicalName="ForeverXPTracker.toc" />
+  </ItemGroup>
+  <Target Name="ValidateSetupReleaseVersion" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <_TrackerLuaVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(_TrackerLua)')), '(?m)(?&lt;=^local addonVersion = ")[0-9]+\.[0-9]+\.[0-9]+(?="[ \t]*\r?$)').Value)</_TrackerLuaVersion>
+    </PropertyGroup>
+    <Error Condition="'$(_TrackerReleaseVersion)' == ''" Text="ForeverXPTracker.toc requires a major.minor.patch ## Version line." />
+    <Error Condition="'$(_TrackerLuaVersion)' != '$(_TrackerReleaseVersion)'" Text="Tracker.lua addonVersion must match the ForeverXPTracker.toc version $(_TrackerReleaseVersion)." />
+    <Error Condition="'$(Version)' != '$(_TrackerReleaseVersion)' or '$(AssemblyVersion)' != '$(_TrackerReleaseVersion).0' or '$(FileVersion)' != '$(_TrackerReleaseVersion).0'"
+           Text="Setup version metadata must use the ForeverXPTracker.toc release version $(_TrackerReleaseVersion)." />
+  </Target>
+</Project>

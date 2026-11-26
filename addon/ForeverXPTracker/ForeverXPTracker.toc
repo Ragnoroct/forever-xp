@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Forever XP Tracker
+## Notes: Saves the current character's level, XP, and ruleset.
+## Version: 0.3.5
+## X-ForeverXPTracker: managed
+## SavedVariablesPerCharacter: ForeverXPTrackerSnapshot
+
+Tracker.lua
